@@ -1,7 +1,7 @@
 # Wayner Barrios
 
 > Multimodal AI researcher building models that perceive and reason about the world more like we do — from transparent reasoning benchmarks to production-grade inference engines on Apple Silicon.
-> Updated: 2026-10-23
+> Updated: 2026-11-05
 
 ## Quick facts
 
@@ -45,40 +45,43 @@ His work has appeared at CVPR, ICCV, ECCV, ICML, WACV, and other leading venues,
 
 ### Selected research
 
-1. **Beyond Final Answers: CRYSTAL Benchmark for Transparent Multimodal Reasoning Evaluation** — ECCV 2026. Wayner Barrios, SouYoung Jin. arXiv:2603.13099.
+1. **What Does a Safety Label Measure? Auditing Situational-Safety Benchmarks for Multimodal LLMs** (arXiv 2026). Wayner Barrios, Kenneth Barrios. arXiv:2611.01125.
+   Abstract: Audits six situational-safety benchmarks to separate scene understanding from request bias and label leakage. Introduces the Benchmark Card and Spot-Stop decomposition, showing that many multimodal models rank scene safety better than they assign SAFE or UNSAFE labels.
+   Link: Paper https://arxiv.org/abs/2611.01125
+2. **Beyond Final Answers: CRYSTAL Benchmark for Transparent Multimodal Reasoning Evaluation** — ECCV 2026. Wayner Barrios, SouYoung Jin. arXiv:2603.13099.
    Abstract: A 6,372-instance benchmark that checks every intermediate step. Across 20 models, none maintained more than 60% step accuracy in the correct order; Causal Process Reward improves step-level consistency by 32% without manual annotations.
    Links: Paper https://arxiv.org/abs/2603.13099 · Code https://github.com/SEE-AI-Lab/crystal
-2. **Native LLM and MLLM Inference at Scale on Apple Silicon** — 2026. Wayner Barrios. arXiv:2601.19139.
+3. **Native LLM and MLLM Inference at Scale on Apple Silicon** — 2026. Wayner Barrios. arXiv:2601.19139.
    Abstract: Introduces native MLX inference with continuous batching and multimodal prefix caching, reaching up to 525 tokens per second and 28x faster repeated image queries on M4 Max.
    Links: Paper https://arxiv.org/abs/2601.19139 · Code https://github.com/waybarrios/vllm-mlx
-3. **MoDA: Modulation Adapter for Fine-Grained Visual Grounding in Instructional MLLMs** — ICML 2026. Wayner Barrios, A. Villa, J. L. Alcázar, SouYoung Jin, B. Ghanem. arXiv:2506.01850.
+4. **MoDA: Modulation Adapter for Fine-Grained Visual Grounding in Instructional MLLMs** — ICML 2026. Wayner Barrios, A. Villa, J. L. Alcázar, SouYoung Jin, B. Ghanem. arXiv:2506.01850.
    Abstract: Uses instruction-guided channel modulation to improve fine-grained visual grounding across three MLLM families and 12 benchmarks with less than 1% additional FLOPs.
    Link: Paper https://arxiv.org/abs/2506.01850
-4. **Exploratory Association Between Multimodal AI-Derived Digital Biomarkers and In-Hospital Mortality in Adult Patients with Pneumonia** — PLOS Digital Health 2026. A. Hernández-Arango, D. Mejía Arrieta, C. A. Díaz León, et al., Wayner Barrios, et al., O. L. Quintero. DOI:10.1371/journal.pdig.0000960.
+5. **Exploratory Association Between Multimodal AI-Derived Digital Biomarkers and In-Hospital Mortality in Adult Patients with Pneumonia** — PLOS Digital Health 2026. A. Hernández-Arango, D. Mejía Arrieta, C. A. Díaz León, et al., Wayner Barrios, et al., O. L. Quintero. DOI:10.1371/journal.pdig.0000960.
    Abstract: Combines AI biomarkers from chest radiographs, clinical notes, and ECG signals to study pneumonia mortality using routinely collected hospital data.
    Link: https://journals.plos.org/digitalhealth/article?id=10.1371/journal.pdig.0000960
-5. **FT2TF: First-Person Statement Text-To-Talking Face Generation** — WACV 2025. X. Diao, M. Cheng, Wayner Barrios, SouYoung Jin. arXiv:2312.05430.
+6. **FT2TF: First-Person Statement Text-To-Talking Face Generation** — WACV 2025. X. Diao, M. Cheng, Wayner Barrios, SouYoung Jin. arXiv:2312.05430.
    Abstract: Generates talking faces directly from first-person text in a one-stage pipeline, without requiring audio, landmarks, or pose during inference.
    Link: https://arxiv.org/abs/2312.05430
-6. **Multi-layer Learnable Attention Mask for Multimodal Tasks** — 2024. Wayner Barrios, SouYoung Jin. arXiv:2406.02761.
+7. **Multi-layer Learnable Attention Mask for Multimodal Tasks** — 2024. Wayner Barrios, SouYoung Jin. arXiv:2406.02761.
    Abstract: Introduces multi-layer learnable attention masks that prioritize informative tokens across transformer layers while reducing redundant computation.
    Link: https://arxiv.org/abs/2406.02761
-7. **Localizing Moments in Long Video Via Multimodal Guidance** — ICCV 2023. Wayner Barrios, M. Soldan, A. M. Ceballos-Arroyo, F. Caba, B. Ghanem. arXiv:2302.13372.
+8. **Localizing Moments in Long Video Via Multimodal Guidance** — ICCV 2023. Wayner Barrios, M. Soldan, A. M. Ceballos-Arroyo, F. Caba, B. Ghanem. arXiv:2302.13372.
    Abstract: Improves language grounding in long videos by identifying describable windows and pruning irrelevant segments before matching a query.
    Links: Paper https://arxiv.org/abs/2302.13372 · Code https://github.com/waybarrios/guidance-based-video-grounding
 
 ### Earlier publications
 
-8. **Bladder Cancer Prognosis Using Deep Neural Networks and Histopathology Images** — Journal of Pathology Informatics 2022. Wayner Barrios, B. Abdollahi, M. Goyal, Q. Song, et al.
-   Abstract: Introduces Bladder4Net to classify whole-slide histopathology images into low-risk and high-risk bladder cancer groups for prognosis support.
-   Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC9577122/
-9. **Medical Decision Support System Using Weakly-Labeled Lung CT Scans** — Frontiers in Medical Technology 2022. A. Murillo-González, D. González, L. Jaramillo, et al., Wayner Barrios, et al., O. L. Quintero. DOI:10.3389/fmedt.2022.980735.
-   Abstract: Builds a weakly supervised CT pipeline for COVID-19 classification, lesion segmentation, and quantification from scan-level labels.
-   Link: https://www.frontiersin.org/journals/medical-technology/articles/10.3389/fmedt.2022.980735/full
-10. **Minding the Gaps in a Video Action Analysis Pipeline** — WACV Workshop 2019. J. Chen, J. Liu, J. Liang, T. Y. Hu, W. Ke, Wayner Barrios, D. Huang, A. G. Hauptmann.
+9. **Bladder Cancer Prognosis Using Deep Neural Networks and Histopathology Images** — Journal of Pathology Informatics 2022. Wayner Barrios, B. Abdollahi, M. Goyal, Q. Song, et al.
+    Abstract: Introduces Bladder4Net to classify whole-slide histopathology images into low-risk and high-risk bladder cancer groups for prognosis support.
+    Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC9577122/
+10. **Medical Decision Support System Using Weakly-Labeled Lung CT Scans** — Frontiers in Medical Technology 2022. A. Murillo-González, D. González, L. Jaramillo, et al., Wayner Barrios, et al., O. L. Quintero. DOI:10.3389/fmedt.2022.980735.
+    Abstract: Builds a weakly supervised CT pipeline for COVID-19 classification, lesion segmentation, and quantification from scan-level labels.
+    Link: https://www.frontiersin.org/journals/medical-technology/articles/10.3389/fmedt.2022.980735/full
+11. **Minding the Gaps in a Video Action Analysis Pipeline** — WACV Workshop 2019. J. Chen, J. Liu, J. Liang, T. Y. Hu, W. Ke, Wayner Barrios, D. Huang, A. G. Hauptmann.
     Abstract: Analyzes the training and testing gaps between proposal, classification, and localization modules in event detection pipelines, then introduces practical fixes.
     Link: https://publications.ri.cmu.edu/minding-the-gaps-in-a-video-action-analysis-pipeline
-11. **SCC: Semantic Context Cascade for Efficient Action Detection** — CVPR 2017. F. Caba, Wayner Barrios, V. Escorcia, B. Ghanem.
+12. **SCC: Semantic Context Cascade for Efficient Action Detection** — CVPR 2017. F. Caba, Wayner Barrios, V. Escorcia, B. Ghanem.
     Abstract: Uses object and scene semantics to generate class-specific action proposals and prune unrelated activities in real time on ActivityNet.
     Link: https://openaccess.thecvf.com/content_cvpr_2017/html/Heilbron_SCC_Semantic_Context_CVPR_2017_paper.html
 

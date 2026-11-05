@@ -1,7 +1,7 @@
 # Wayner Barrios
 
 > Multimodal AI researcher building models that perceive and reason about the world more like we do — from transparent reasoning benchmarks to production-grade inference engines on Apple Silicon.
-> Updated: 2026-10-23
+> Updated: 2026-11-05
 
 ## Quick facts
 
@@ -42,6 +42,7 @@ His work has appeared at CVPR, ICCV, ECCV, ICML, WACV, and other leading venues,
 
 ## Publications
 
+- [What Does a Safety Label Measure? Auditing Situational-Safety Benchmarks for Multimodal LLMs](https://arxiv.org/abs/2611.01125) (arXiv 2026, arXiv:2611.01125)
 - [Beyond Final Answers: CRYSTAL Benchmark for Transparent Multimodal Reasoning Evaluation](https://arxiv.org/abs/2603.13099) — ECCV 2026, arXiv:2603.13099
 - [Native LLM and MLLM Inference at Scale on Apple Silicon](https://arxiv.org/abs/2601.19139) — 2026, arXiv:2601.19139
 - [MoDA: Modulation Adapter for Fine-Grained Visual Grounding in Instructional MLLMs](https://arxiv.org/abs/2506.01850) — ICML 2026, arXiv:2506.01850
