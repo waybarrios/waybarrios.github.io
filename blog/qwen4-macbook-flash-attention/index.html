@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Characterizing 4-bit Qwen4-35B-A3B at Q4_K_M on an M5 Max MacBook Pro with llama-server: flash attention across context lengths, speculative decoding by workload, concurrent requests, memory and the cost of reasoning.">
+  <meta name="author" content="Wayner Barrios">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://waybarrios.com/blog/qwen4-macbook-flash-attention/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Characterizing 4-bit Qwen4 Inference on Apple M5 Max | Wayner Barrios">
+  <meta property="og:description" content="Flash attention with long prompts, a draft model by workload, four requests at once, memory and the cost of thinking for Qwen4-35B-A3B at Q4_K_M on an M5 Max MacBook Pro.">
+  <meta property="og:url" content="https://waybarrios.com/blog/qwen4-macbook-flash-attention/">
+  <meta property="og:image" content="https://waybarrios.com/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Characterizing 4-bit Qwen4 Inference on Apple M5 Max | Wayner Barrios</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=07017545d8dc">
+  <link rel="apple-touch-icon" href="/img/icon-192.png?v=5dea2904ea7c">
+  <link rel="manifest" href="/site.webmanifest?v=6d5086e2dfb7">
+  <link rel="stylesheet" href="/style.css?v=1cbe1515768d">
+  <link rel="stylesheet" href="article.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Characterizing 4-bit Qwen4 Inference on Apple M5 Max","datePublished":"2026-12-15","inLanguage":"en","author":{"@type":"Person","name":"Wayner Barrios","url":"https://waybarrios.com/"},"url":"https://waybarrios.com/blog/qwen4-macbook-flash-attention/","description":"Flash attention with long prompts, a draft model by workload, four requests at once, memory and the cost of thinking for Qwen4-35B-A3B at Q4_K_M on an M5 Max MacBook Pro."}</script>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-cartesian-dist-min@2.35.2/plotly-cartesian.min.js" integrity="sha384-gKF7EaMDoWW1zLWkouldmVWF5jqEKrAswAciW73iNzqlomabVVPO60XkJvL5q/Ie" crossorigin="anonymous" defer></script>
+  <script src="charts.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/">Wayner Barrios</a>
+    <nav aria-label="Primary navigation"><a href="/">Home</a><a href="/research/">Research</a><a href="/open-source/">Open source</a><a href="/blog/">Blog</a></nav>
+  </header>
+  <main id="main" class="kernel-post">
+    <article aria-labelledby="page-title">
+      <header class="page-intro">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a></nav>
+        <p class="guide-kicker">Systems notes · Local LLMs · Apple Silicon</p>
+        <h1 id="page-title">Characterizing 4-bit Qwen4 Inference on Apple M5 Max</h1>
+        <p>I set up Qwen4 on my MacBook to use it from OpenCode. Some answers started quickly. Others took long enough that I wanted to know whether the model was slow at writing or still reading everything I'd sent it. I timed those parts separately, then changed the settings I was most likely to leave on.</p>
+        <p>The short version: I kept flash attention on. It helped most on the longest prompts I tried. With a draft model, generation was 31% faster on a small code rewrite and barely changed on an open-ended story. Over the full run, four requests at once gave me about as many output tokens per second as one.</p>
+        <p class="guide-byline">Wayner Barrios · <time datetime="2026-12-15">15 December 2026</time></p>
+        <p class="scope">Setup: MacBook Pro (M5 Max), 18 CPU cores (6 Super and 12 Performance), 40-core GPU, 128 GB of unified memory, macOS 27.0.1, llama-server 1.1.1 build 12977 (llama.cpp). Model: a local Qwen4-35B-A3B checkpoint quantized to Q4_K_M (GGUF, 36 GB), a mixture-of-experts model with 256 experts (8 active) and 40 layers: 10 full attention and 30 recurrent. Unless a chart says otherwise, the server runs with -ngl 99 -fa on -c 1048576 -np 4 -kvu -ub 2048 -t 6, plus an MTP Q4_0 draft head and the vision projector. The benchmark recorded 70 runs. Prefill is how fast the server reads the prompt and decode (generation) is how fast it writes new tokens, both in tokens per second.</p>
+      </header>
+
+      <section aria-labelledby="run-title">
+        <h2 id="run-title">Experimental Setup and Baseline</h2>
+        <p>With that setup, I gave the model 19,927 input tokens and made it generate 512, three times. The median run took 17 seconds. It read the prompt at 1,853 tokens per second and wrote the answer at 86.4. The writing rate only describes the last part of the run.</p>
+      </section>
+
+      <section aria-labelledby="flash-title">
+        <h2 id="flash-title">Flash Attention Across Context Lengths</h2>
+        <p>On the 19.9k-token prompt, I ran flash attention on, off, off, then on, keeping the context allocation the same. With flash attention on, median generation rose from 61.5 to 86.0 tokens per second. The median prompt processing rate went from 1,647 to 1,740 tokens per second, but the ranges overlapped. I'd put more weight on the generation result at that length.</p>
+        <figure aria-labelledby="fa-caption">
+          <div class="chart-controls" role="group" aria-label="Flash attention sweep metric">
+            <label>Metric<select id="fa-metric"><option value="decode">Decode tok/s</option><option value="prefill">Prefill tok/s</option><option value="speedup">Speedup vs FA off</option></select></label>
+          </div>
+          <div id="chart-fa-sweep" class="plot" role="img" aria-label="Flash attention on and off across prompt lengths from 2k to 131k tokens"></div>
+          <figcaption id="fa-caption">Flash attention on against off at 2,071, 8,208, 32,799, 65,573 and 131,085 prompt tokens, same prompt in both arms with no cached prompt tokens and 128 generated tokens. Decode is 1.16 times faster at 8k, 1.66 at 32k, 2.01 at 65k and 3.15 times faster at 131k in this sweep, where the full request took 155 s on against 386 s off. The FA-off arm ran with a 196,608-token pool, FA-on with 262,144. One point per length; the 8k prefill result favored FA off.</figcaption>
+        </figure>
+        <p>I also ran a sweep from roughly 2k to 131k input tokens. Each pair used the same prompt, no cached prefix and a fixed output of 128 tokens. At 65k, generation went from 30 to 61 tokens per second with flash attention. At 131k, it went from 19 to 61, and the full request took 155 seconds instead of 386. Most of the time saved on that last request came from reading the prompt.</p>
+        <p>I trust the four-run comparison more. In the sweep I ran each setting once per length, with a 262,144-token server pool for flash attention on and 196,608 for off. At 8k, the run with flash attention on finished later overall, even though it generated faster. I wouldn't use the sweep to choose a cutoff for short prompts.</p>
+      </section>
+
+      <section aria-labelledby="draft-title">
+        <h2 id="draft-title">Workload Dependence of Speculative Decoding</h2>
+        <p>Speculative decoding lets a small draft predict tokens for the larger model to check. I tried the same Q4 draft on two prompts: a code rewrite that mostly kept the input intact, and a story. On the rewrite, the main model accepted every token the draft proposed in these runs, and generation went from 64.8 to 84.8 tokens per second. Letting the draft propose up to two tokens at a time got it to 97.4.</p>
+        <figure aria-labelledby="mtp-caption">
+          <div id="chart-mtp" class="plot" role="img" aria-label="Generation speed with the MTP draft off, Q4_0, Q8_0 and two draft tokens for rewrite and story prompts"></div>
+          <figcaption id="mtp-caption">Generation speed, median of two interleaved repetitions per setting, 256 generated tokens. Rewrite: MTP off 64.8, Q4_0 84.8 (+31%), Q8_0 80.7 (+24%) and Q4_0 with two draft tokens 97.4 tok/s (+50%); the three draft settings all had 100% acceptance. Story: 64.4, 64.6, 64.0 and 55.5 tok/s; draft acceptance was 54% for the one-token Q4 draft, 55% for Q8_0 and 36% for the two-token variant (14% slower than no draft).</figcaption>
+        </figure>
+        <p>On the story, the main model accepted about 54% of the Q4 draft's tokens, and generation stayed around 64 tokens per second. The two-token variant dropped to 55.5. The Q8 draft took more memory and was slower than Q4 on both prompts. I'd measure this on the kind of output I care about before turning up the draft length.</p>
+      </section>
+
+      <section aria-labelledby="concurrency-title">
+        <h2 id="concurrency-title">Throughput Scaling with Concurrent Requests</h2>
+        <p>I tried groups of one, two and four requests, each with a distinct prompt of about 20k tokens and a request for 256 output tokens. The groups took roughly 22, 44 and 90 seconds from sending the requests to getting the last answer. Dividing the total output tokens by each group's wall time gave about 11 to 12 tokens per second in all three cases. Most of that time went into reading the prompts, so I wouldn't use these numbers to predict what happens with short prompts and long answers.</p>
+        <figure aria-labelledby="conc-caption">
+          <div id="chart-concurrency" class="plot plot-tall" role="img" aria-label="Wall time and aggregate generation throughput for one, two and four concurrent requests"></div>
+          <figcaption id="conc-caption">Top: wall time for the whole client group over two trials (22.2 and 21.5 s for 1 client, 44.0 and 44.4 s for 2, 90.7 and 89.9 s for 4). Bottom: aggregate generation throughput, total generated tokens divided by wall time including prefill (11.5 and 11.9, 11.6 and 11.5, 11.3 and 11.4 tok/s; line is the median). Each dot is one trial. Wall time roughly doubles with each step in clients while aggregate output stays flat.</figcaption>
+        </figure>
+        <p>A single request spent about 17.5 to 18.4 seconds reading its prompt and 3.8 to 4.0 seconds writing 256 tokens. The four slots share one GPU and one unified context pool of 1,048,576 tokens, enough for four sessions of up to about 256k tokens each, so the pool is not the limit. The requests wait on the same GPU. I kept four slots for separate sessions, not for extra throughput on long prompts.</p>
+      </section>
+
+      <section aria-labelledby="memory-title">
+        <h2 id="memory-title">Memory Footprint Across Context Budgets</h2>
+        <p>The server process used about 63 GiB of resident memory (RSS) with a shared pool of 1,048,576 tokens, and about 42 GiB with 262,144. Those figures don't isolate GPU allocations. I kept the bigger pool for multiple sessions. I'd try the smaller one if I needed the memory more than the room for several long prompts at once.</p>
+        <figure aria-labelledby="memory-caption">
+          <div id="chart-memory" class="plot plot-mid" role="img" aria-label="Idle resident memory in GiB for seven server configurations"></div>
+          <figcaption id="memory-caption">Idle process RSS in GiB. Default is the baseline and memory-phase median, 63.3 GiB (63.2 to 63.4; all 14 default measurements spanned 61.4 to 63.4). The 262k pool idles at 42.7 GiB (42.1 to 42.7) and the 196k pool at 40.3 GiB. Turning the draft head off saves 3.8 GiB (59.5 GiB), the Q8_0 draft adds about 1 GiB (64.3 GiB), LAZY=auto idles at 50.3 GiB in one measurement, and dropping the vision projector saves 0.6 GiB (62.6 GiB) with no measurable change in text speed.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="thinking-title">
+        <h2 id="thinking-title">Latency and Token Cost of Reasoning</h2>
+        <p>On one code question, I got 498 tokens in 6.2 seconds with thinking off. At high, I got 1,506 tokens in 24.8 seconds. The answer at xhigh was shorter than at high on the same question. On a separate logic question, xhigh hit the 2,048-token output cap. I measured the cost of thinking here and didn't score the answers.</p>
+        <figure aria-labelledby="reasoning-caption">
+          <div id="chart-reasoning" class="plot" role="img" aria-label="Completion tokens for code and logic prompts at four reasoning effort settings"></div>
+          <figcaption id="reasoning-caption">Completion tokens (reasoning plus answer) for the code and logic prompts at thinking off, low, high and xhigh. Code tokens: 498, 693, 1,506 and 1,444, in 6.2, 10.1, 24.8 and 20.0 s. Logic tokens: 626, 987, 1,990 and 2,048*, in 8.4, 14.5, 26.4 and 28.6 s. *The logic xhigh response hit the 2,048-token cap and was cut off. One sample per cell and no quality scoring.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="keep-title">
+        <h2 id="keep-title">Limitations</h2>
+        <p>These measurements cover one laptop (M5 Max, 128 GB), one quantization (Q4_K_M), one llama.cpp build (1.1.1, build 12977) and a warm OS file cache. The same server settings reached 1,853 tok/s prefill and 86.4 tok/s decode in the baseline medians, versus about 1,084 to 1,265 and 64 to 67 later in the session. The long-context sweep has one run per point. The draft model was tested at one and two draft tokens on two prompts, and concurrency only on prompts where reading dominates. Flash attention, the draft model and batch size were judged on speed only, with no output quality checks. No power, thermal or clock telemetry was collected. I measured idle process RSS and did not record peak memory during requests.</p>
+        <p>On this MacBook I'd still leave flash attention on and start with the Q4 draft, and size the context pool for the sessions I run. Before tuning any further, I'd time how long a real OpenCode coding session takes to show its first token and repeat the long flash attention sweep with the same pool on both sides.</p>
+        <nav class="data-links" aria-label="Data"><a href="data/results.json">Data behind every chart (JSON)</a></nav>
+        <noscript><p>The charts need JavaScript. The JSON link above has every number they show.</p></noscript>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer"><p>© 2026 Wayner Barrios</p><div><a href="/">Home</a><a href="/blog/">All notes</a><a href="/research/">Research</a><a href="https://github.com/waybarrios">GitHub</a></div></footer>
+</body>
+</html>

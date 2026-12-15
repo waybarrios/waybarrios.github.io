@@ -1,0 +1,595 @@
+{
+ "meta": {
+  "title": "Characterizing 4-bit Qwen4 Inference on Apple M5 Max",
+  "date": "2026-12-15",
+  "machine": "MacBook Pro (M5 Max)",
+  "cpu": "18 cores (6 Super, 12 Performance)",
+  "gpu": "40-core GPU",
+  "unified_memory_gb": 128,
+  "os": "macOS 27.0.1",
+  "server": "llama-server 1.1.1, build 12977 (llama.cpp)",
+  "model": "Qwen4-35B-A3B (Q4_K_M GGUF)",
+  "model_size_gb": 36.0,
+  "model_layout": "MoE, 256 experts (8 active), 40 layers (10 full attention, 30 recurrent), n_ctx_train 1,048,576",
+  "default_flags": "-ngl 99 -fa on -c 1048576 -np 4 -kvu -ub 2048 -t 6, plus MTP Q4_0 draft and vision projector",
+  "default_pool_tokens": 1048576,
+  "recorded_runs": 70,
+  "main_workload": {
+   "prompt_tokens": 19927,
+   "gen_tokens": 512
+  },
+  "units_note": "Throughput is tokens per second. Memory is idle process RSS in GiB (binary, MB / 1024), not GPU-only wired memory.",
+  "method_note": "Context sweep used identical random-word prompts in both arms at each length, no cached prompt tokens, 128 generated tokens. MTP workloads used the bench.py story and rewrite prompts, 256 max tokens, two interleaved repetitions. Concurrency used the 19.9k prompt and 256 generated tokens per client. Reasoning used two fixed prompts, one sample per cell, max_tokens 2048."
+ },
+ "baseline": {
+  "prompt_tokens": 19927,
+  "gen_tokens": 512,
+  "prefill_median": 1853.0,
+  "prefill_range": [
+   1591.0,
+   1881.0
+  ],
+  "decode_median": 86.4,
+  "decode_range": [
+   79.7,
+   87.0
+  ],
+  "wall_median": 17.0,
+  "runs": [
+   {
+    "trial": 1,
+    "prompt_tps": 1853.0,
+    "gen_tps": 86.4,
+    "wall_s": 16.7
+   },
+   {
+    "trial": 2,
+    "prompt_tps": 1881.0,
+    "gen_tps": 79.7,
+    "wall_s": 17.0
+   },
+   {
+    "trial": 3,
+    "prompt_tps": 1591.0,
+    "gen_tps": 87.0,
+    "wall_s": 18.4
+   }
+  ]
+ },
+ "fa_short": {
+  "prompt_tokens": 19927,
+  "gen_tokens": 256,
+  "pool_tokens": 196608,
+  "order": [
+   "on",
+   "off",
+   "off",
+   "on"
+  ],
+  "on": {
+   "prefill_median": 1739.5,
+   "prefill_range": [
+    1636.0,
+    1843.0
+   ],
+   "decode_median": 85.95,
+   "decode_range": [
+    76.0,
+    95.9
+   ]
+  },
+  "off": {
+   "prefill_median": 1646.5,
+   "prefill_range": [
+    1459.0,
+    1834.0
+   ],
+   "decode_median": 61.5,
+   "decode_range": [
+    59.8,
+    63.2
+   ]
+  },
+  "ratio": {
+   "prefill": 1.06,
+   "decode": 1.4
+  },
+  "runs": [
+   {
+    "arm": "on",
+    "config": "FA on, 196,608 pool",
+    "label": "A1",
+    "prompt_tps": 1843.0,
+    "gen_tps": 95.9,
+    "wall_s": 13.5
+   },
+   {
+    "arm": "off",
+    "config": "FA off, 196,608 pool",
+    "label": "B1",
+    "prompt_tps": 1834.0,
+    "gen_tps": 59.8,
+    "wall_s": 15.1
+   },
+   {
+    "arm": "off",
+    "config": "FA off, 196,608 pool",
+    "label": "B2",
+    "prompt_tps": 1459.0,
+    "gen_tps": 63.2,
+    "wall_s": 17.7
+   },
+   {
+    "arm": "on",
+    "config": "FA on, 196,608 pool",
+    "label": "A2",
+    "prompt_tps": 1636.0,
+    "gen_tps": 76.0,
+    "wall_s": 15.5
+   }
+  ]
+ },
+ "fa_sweep": [
+  {
+   "context": 2048,
+   "label": "2k",
+   "prompt_n": 2071,
+   "on": {
+    "prefill": 1709.2,
+    "decode": 96.09,
+    "wall_s": 2.54
+   },
+   "off": {
+    "prefill": 1299.9,
+    "decode": 108.98,
+    "wall_s": 2.76
+   },
+   "ratio": {
+    "prefill": 1.315,
+    "decode": 0.882,
+    "wall_off_over_on": 1.087
+   }
+  },
+  {
+   "context": 8192,
+   "label": "8k",
+   "prompt_n": 8208,
+   "on": {
+    "prefill": 1045.7,
+    "decode": 79.67,
+    "wall_s": 9.45
+   },
+   "off": {
+    "prefill": 1639.6,
+    "decode": 68.93,
+    "wall_s": 6.86
+   },
+   "ratio": {
+    "prefill": 0.638,
+    "decode": 1.156,
+    "wall_off_over_on": 0.726
+   }
+  },
+  {
+   "context": 32768,
+   "label": "32k",
+   "prompt_n": 32799,
+   "on": {
+    "prefill": 1053.1,
+    "decode": 72.01,
+    "wall_s": 32.94
+   },
+   "off": {
+    "prefill": 1058.9,
+    "decode": 43.5,
+    "wall_s": 33.93
+   },
+   "ratio": {
+    "prefill": 0.995,
+    "decode": 1.656,
+    "wall_off_over_on": 1.03
+   }
+  },
+  {
+   "context": 65536,
+   "label": "65k",
+   "prompt_n": 65573,
+   "on": {
+    "prefill": 942.8,
+    "decode": 60.74,
+    "wall_s": 71.73
+   },
+   "off": {
+    "prefill": 607.9,
+    "decode": 30.25,
+    "wall_s": 112.15
+   },
+   "ratio": {
+    "prefill": 1.551,
+    "decode": 2.008,
+    "wall_off_over_on": 1.564
+   }
+  },
+  {
+   "context": 131072,
+   "label": "131k",
+   "prompt_n": 131085,
+   "on": {
+    "prefill": 858.4,
+    "decode": 60.71,
+    "wall_s": 154.98
+   },
+   "off": {
+    "prefill": 345.3,
+    "decode": 19.25,
+    "wall_s": 386.44
+   },
+   "ratio": {
+    "prefill": 2.486,
+    "decode": 3.153,
+    "wall_off_over_on": 2.493
+   }
+  }
+ ],
+ "mtp": {
+  "max_tokens": 256,
+  "reps": 2,
+  "variants": [
+   {
+    "key": "mtp_off",
+    "label": "MTP off"
+   },
+   {
+    "key": "mtp_q4",
+    "label": "Q4_0, n=1"
+   },
+   {
+    "key": "mtp_q8",
+    "label": "Q8_0, n=1"
+   },
+   {
+    "key": "spec_n2",
+    "label": "Q4_0, n=2"
+   }
+  ],
+  "workloads": [
+   {
+    "key": "rewrite",
+    "label": "Rewrite (copy-heavy)",
+    "short": "Rewrite",
+    "prompt_n": 1263
+   },
+   {
+    "key": "story",
+    "label": "Story (open-ended)",
+    "short": "Story",
+    "prompt_n": 19927
+   }
+  ],
+  "rows": [
+   {
+    "workload": "rewrite",
+    "variant": "mtp_off",
+    "gen_tps": 64.84,
+    "range": [
+     63.8,
+     65.88
+    ],
+    "accept_rate": null,
+    "speedup_vs_off": 1.0
+   },
+   {
+    "workload": "rewrite",
+    "variant": "mtp_q4",
+    "gen_tps": 84.79,
+    "range": [
+     83.1,
+     86.48
+    ],
+    "accept_rate": 1.0,
+    "speedup_vs_off": 1.308
+   },
+   {
+    "workload": "rewrite",
+    "variant": "mtp_q8",
+    "gen_tps": 80.69,
+    "range": [
+     80.37,
+     81.02
+    ],
+    "accept_rate": 1.0,
+    "speedup_vs_off": 1.244
+   },
+   {
+    "workload": "rewrite",
+    "variant": "spec_n2",
+    "gen_tps": 97.36,
+    "range": [
+     95.43,
+     99.28
+    ],
+    "accept_rate": 1.0,
+    "speedup_vs_off": 1.502
+   },
+   {
+    "workload": "story",
+    "variant": "mtp_off",
+    "gen_tps": 64.38,
+    "range": [
+     61.91,
+     66.85
+    ],
+    "accept_rate": null,
+    "speedup_vs_off": 1.0
+   },
+   {
+    "workload": "story",
+    "variant": "mtp_q4",
+    "gen_tps": 64.58,
+    "range": [
+     64.39,
+     64.76
+    ],
+    "accept_rate": 0.54,
+    "speedup_vs_off": 1.003
+   },
+   {
+    "workload": "story",
+    "variant": "mtp_q8",
+    "gen_tps": 63.96,
+    "range": [
+     63.89,
+     64.02
+    ],
+    "accept_rate": 0.55,
+    "speedup_vs_off": 0.993
+   },
+   {
+    "workload": "story",
+    "variant": "spec_n2",
+    "gen_tps": 55.49,
+    "range": [
+     54.43,
+     56.55
+    ],
+    "accept_rate": 0.36,
+    "speedup_vs_off": 0.862
+   }
+  ]
+ },
+ "concurrency": {
+  "prompt_tokens": 19927,
+  "gen_tokens": 256,
+  "rows": [
+   {
+    "clients": 1,
+    "trial": "r1",
+    "wall_s": 22.2,
+    "aggregate_gen_tps": 11.5
+   },
+   {
+    "clients": 2,
+    "trial": "r1",
+    "wall_s": 44.0,
+    "aggregate_gen_tps": 11.6
+   },
+   {
+    "clients": 4,
+    "trial": "r1",
+    "wall_s": 90.7,
+    "aggregate_gen_tps": 11.3
+   },
+   {
+    "clients": 4,
+    "trial": "r2",
+    "wall_s": 89.9,
+    "aggregate_gen_tps": 11.4
+   },
+   {
+    "clients": 2,
+    "trial": "r2",
+    "wall_s": 44.4,
+    "aggregate_gen_tps": 11.5
+   },
+   {
+    "clients": 1,
+    "trial": "r2",
+    "wall_s": 21.5,
+    "aggregate_gen_tps": 11.9
+   }
+  ],
+  "groups": [
+   {
+    "clients": 1,
+    "trial_wall": [
+     22.2,
+     21.5
+    ],
+    "trial_agg": [
+     11.5,
+     11.9
+    ],
+    "wall_median": 21.85,
+    "agg_median": 11.7
+   },
+   {
+    "clients": 2,
+    "trial_wall": [
+     44.0,
+     44.4
+    ],
+    "trial_agg": [
+     11.6,
+     11.5
+    ],
+    "wall_median": 44.2,
+    "agg_median": 11.55
+   },
+   {
+    "clients": 4,
+    "trial_wall": [
+     90.7,
+     89.9
+    ],
+    "trial_agg": [
+     11.3,
+     11.4
+    ],
+    "wall_median": 90.3,
+    "agg_median": 11.35
+   }
+  ]
+ },
+ "memory": [
+  {
+   "key": "mtp_q8",
+   "label": "MTP Q8_0 draft (CTX 1M)",
+   "short": "MTP Q8_0",
+   "rss_gib": 64.3,
+   "range": [
+    64.3,
+    64.3
+   ],
+   "note": "Q8_0 draft head instead of Q4_0; 2 measurements",
+   "measurements": 2
+  },
+  {
+   "key": "default",
+   "label": "Default (CTX 1M)",
+   "short": "Default 1M",
+   "rss_gib": 63.3,
+   "range": [
+    63.2,
+    63.4
+   ],
+   "note": "Baseline and memory measurements; all 14 default measurements spanned 61.4 to 63.4 GiB",
+   "measurements": 5
+  },
+  {
+   "key": "mmproj_off",
+   "label": "mmproj off (CTX 1M)",
+   "short": "mmproj off",
+   "rss_gib": 62.6,
+   "range": [
+    62.5,
+    62.8
+   ],
+   "note": "Vision projector disabled; 2 measurements, no measurable speed change",
+   "measurements": 2
+  },
+  {
+   "key": "mtp_off",
+   "label": "MTP off (CTX 1M)",
+   "short": "MTP off",
+   "rss_gib": 59.5,
+   "range": [
+    59.3,
+    59.7
+   ],
+   "note": "No draft head; 2 measurements",
+   "measurements": 2
+  },
+  {
+   "key": "lazy_auto",
+   "label": "LAZY=auto (CTX 1M)",
+   "short": "LAZY=auto",
+   "rss_gib": 50.3,
+   "range": [
+    50.3,
+    50.3
+   ],
+   "note": "Per-layer embeddings paged on demand; 1 measurement",
+   "measurements": 1
+  },
+  {
+   "key": "ctx262k",
+   "label": "CTX 262k (FA on)",
+   "short": "CTX 262k",
+   "rss_gib": 42.7,
+   "range": [
+    42.1,
+    42.7
+   ],
+   "note": "262,144-token pool, FA on; 4 measurements",
+   "measurements": 4
+  },
+  {
+   "key": "ctx196k",
+   "label": "CTX 196k (FA on)",
+   "short": "CTX 196k",
+   "rss_gib": 40.3,
+   "range": [
+    40.2,
+    40.4
+   ],
+   "note": "196,608-token pool, FA on; 2 measurements",
+   "measurements": 2
+  }
+ ],
+ "reasoning": [
+  {
+   "prompt": "code",
+   "effort": "off",
+   "completion_tokens": 498,
+   "wall_s": 6.2,
+   "gen_tps": 88.8,
+   "truncated": false
+  },
+  {
+   "prompt": "code",
+   "effort": "low",
+   "completion_tokens": 693,
+   "wall_s": 10.1,
+   "gen_tps": 71.2,
+   "truncated": false
+  },
+  {
+   "prompt": "code",
+   "effort": "high",
+   "completion_tokens": 1506,
+   "wall_s": 24.8,
+   "gen_tps": 61.5,
+   "truncated": false
+  },
+  {
+   "prompt": "code",
+   "effort": "xhigh",
+   "completion_tokens": 1444,
+   "wall_s": 20.0,
+   "gen_tps": 73.4,
+   "truncated": false
+  },
+  {
+   "prompt": "logic",
+   "effort": "off",
+   "completion_tokens": 626,
+   "wall_s": 8.4,
+   "gen_tps": 76.9,
+   "truncated": false
+  },
+  {
+   "prompt": "logic",
+   "effort": "low",
+   "completion_tokens": 987,
+   "wall_s": 14.5,
+   "gen_tps": 69.3,
+   "truncated": false
+  },
+  {
+   "prompt": "logic",
+   "effort": "high",
+   "completion_tokens": 1990,
+   "wall_s": 26.4,
+   "gen_tps": 76.2,
+   "truncated": false
+  },
+  {
+   "prompt": "logic",
+   "effort": "xhigh",
+   "completion_tokens": 2048,
+   "wall_s": 28.6,
+   "gen_tps": 72.3,
+   "truncated": true
+  }
+ ]
+}
